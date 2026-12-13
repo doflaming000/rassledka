@@ -1,0 +1,2659 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>CASE №108 · Четыре минуты тишины</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root {
+    --black: #000;
+    --deep: #0a0908;
+    --ink: #1a1612;
+    --smoke: #2a2420;
+    --bone: #e8dcc4;
+    --paper: #f4ecd8;
+    --aged: #c9b896;
+    --red: #b82020;
+    --red-glow: rgba(184, 32, 32, 0.6);
+    --amber: #d4a43a;
+    --amber-glow: rgba(212, 164, 58, 0.4);
+    --cold: #4a6b8a;
+    --mono: 'Courier New', monospace;
+    --serif: 'Cormorant Garamond', 'Times New Roman', serif;
+    --hand: 'Caveat', cursive;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--bone);
+    font-family: var(--serif);
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.12;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grain 0.6s steps(5) infinite;
+  }
+  @keyframes grain {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-2%, 1%); }
+    40% { transform: translate(1%, -2%); }
+    60% { transform: translate(-1%, 2%); }
+    80% { transform: translate(2%, -1%); }
+  }
+
+  .letterbox {
+    position: fixed;
+    left: 0; right: 0;
+    height: 60px;
+    background: var(--black);
+    z-index: 100;
+    pointer-events: none;
+  }
+  .letterbox.top { top: 0; border-bottom: 1px solid rgba(232, 220, 196, 0.05); }
+  .letterbox.bottom { bottom: 0; border-top: 1px solid rgba(232, 220, 196, 0.05); }
+
+  .scene {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 80px 0;
+  }
+
+  .scene-content {
+    position: relative;
+    z-index: 2;
+    max-width: 1400px;
+    width: 100%;
+    padding: 0 60px;
+  }
+
+  .chapter {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 6px;
+    color: var(--amber);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 1s;
+  }
+  .chapter.in { opacity: 1; transform: translateY(0); }
+  .chapter::before {
+    content: '';
+    width: 40px; height: 1px;
+    background: var(--amber);
+  }
+  .chapter .num {
+    font-size: 14px;
+    color: var(--red);
+    font-weight: bold;
+  }
+
+  .title {
+    font-family: var(--serif);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -1px;
+    color: var(--paper);
+    margin-bottom: 30px;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .title.in { opacity: 1; transform: translateY(0); }
+  .title.xl { font-size: clamp(56px, 9vw, 140px); }
+  .title.l { font-size: clamp(40px, 6vw, 88px); }
+  .title.m { font-size: clamp(32px, 4vw, 56px); }
+  .title em {
+    color: var(--red);
+    font-style: italic;
+    font-weight: 400;
+  }
+  .title .accent {
+    color: var(--amber);
+    font-style: italic;
+  }
+
+  .subtitle {
+    font-family: var(--serif);
+    font-size: clamp(18px, 2vw, 24px);
+    font-style: italic;
+    color: var(--aged);
+    max-width: 600px;
+    line-height: 1.5;
+    margin-bottom: 40px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1s 0.2s;
+  }
+  .subtitle.in { opacity: 1; transform: translateY(0); }
+
+  .body-text {
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--bone);
+    max-width: 640px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1s 0.3s;
+  }
+  .body-text.in { opacity: 1; transform: translateY(0); }
+  .body-text p { margin-bottom: 18px; }
+  .body-text .quote {
+    font-style: italic;
+    color: var(--amber);
+    border-left: 2px solid var(--red);
+    padding-left: 20px;
+    margin: 24px 0;
+    font-size: 22px;
+    line-height: 1.5;
+  }
+  .body-text .red { color: var(--red); font-weight: bold; }
+
+  /* PROLOGUE */
+  .prologue {
+    min-height: 100vh;
+    background: var(--black);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 40px;
+    position: relative;
+  }
+  .prologue::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(184, 32, 32, 0.08), transparent 60%);
+  }
+  .prologue .year {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 8px;
+    color: var(--aged);
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeIn 2s 0.5s forwards;
+  }
+  .prologue .main-title {
+    font-family: var(--serif);
+    font-size: clamp(48px, 10vw, 160px);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -2px;
+    color: var(--paper);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: titleIn 2.5s 1s forwards;
+  }
+  .prologue .main-title .case {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.18em;
+    letter-spacing: 12px;
+    color: var(--red);
+    margin-bottom: 20px;
+    font-weight: bold;
+  }
+  .prologue .main-title .accent {
+    color: var(--red);
+    font-style: italic;
+    display: inline-block;
+    animation: glitch 7s infinite;
+  }
+  @keyframes glitch {
+    0%, 92%, 100% { transform: translate(0); text-shadow: none; }
+    93% { transform: translate(-3px, 1px); text-shadow: 2px 0 var(--red), -2px 0 var(--amber); }
+    94% { transform: translate(3px, -1px); text-shadow: -2px 0 var(--red), 2px 0 var(--amber); }
+    95% { transform: translate(0); }
+  }
+  .prologue .tagline {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(16px, 2vw, 22px);
+    color: var(--aged);
+    max-width: 600px;
+    margin: 30px auto 60px;
+    line-height: 1.5;
+    opacity: 0;
+    animation: fadeIn 2s 2s forwards;
+  }
+  .prologue .meta-line {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--aged);
+    opacity: 0;
+    animation: fadeIn 2s 2.5s forwards;
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .prologue .meta-line span { display: flex; align-items: center; gap: 8px; }
+  .prologue .meta-line .dot {
+    width: 6px; height: 6px;
+    background: var(--red);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .prologue .scroll-hint {
+    position: absolute;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--aged);
+    opacity: 0;
+    animation: fadeIn 2s 3s forwards, bounce 2s 3s infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, -8px); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes titleIn {
+    0% { opacity: 0; letter-spacing: 20px; }
+    100% { opacity: 1; letter-spacing: -2px; }
+  }
+
+  /* STATEMENT - CINEMATIC */
+  .statement-scene {
+    min-height: 100vh;
+    background: var(--black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 100px 40px;
+    position: relative;
+  }
+  .statement-content {
+    max-width: 900px;
+    width: 100%;
+    text-align: left;
+  }
+  .stmt-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--aged);
+    margin-bottom: 40px;
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 1s;
+  }
+  .stmt-meta.in { opacity: 1; transform: translateY(0); }
+  .stmt-meta span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stmt-meta .dot {
+    width: 6px; height: 6px;
+    background: var(--red);
+    border-radius: 50%;
+  }
+  .stmt-title-block {
+    margin-bottom: 60px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1.2s;
+  }
+  .stmt-title-block.in { opacity: 1; transform: translateY(0); }
+  .stmt-title-block .label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 6px;
+    color: var(--red);
+    margin-bottom: 16px;
+    font-weight: bold;
+  }
+  .stmt-title-block h2 {
+    font-family: var(--serif);
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 300;
+    color: var(--paper);
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .stmt-title-block .case-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: var(--aged);
+  }
+  .stmt-body-cinematic {
+    font-family: var(--serif);
+    font-size: clamp(18px, 2vw, 22px);
+    line-height: 1.7;
+    color: var(--bone);
+    max-width: 800px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1s 0.3s;
+  }
+  .stmt-body-cinematic.in { opacity: 1; transform: translateY(0); }
+  .stmt-body-cinematic p {
+    margin-bottom: 24px;
+  }
+  .stmt-body-cinematic .highlight {
+    font-style: italic;
+    color: var(--amber);
+    border-left: 3px solid var(--red);
+    padding-left: 24px;
+    margin: 40px 0;
+    font-size: clamp(22px, 2.5vw, 28px);
+    line-height: 1.5;
+  }
+  .stmt-body-cinematic .red {
+    color: var(--red);
+    font-weight: bold;
+  }
+  .stmt-sign-cinematic {
+    margin-top: 60px;
+    padding-top: 40px;
+    border-top: 1px solid rgba(232, 220, 196, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 40px;
+    flex-wrap: wrap;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 1s 0.5s;
+  }
+  .stmt-sign-cinematic.in { opacity: 1; transform: translateY(0); }
+  .stmt-sign-cinematic .sig-info {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--aged);
+  }
+  .stmt-sign-cinematic .sig-info b {
+    color: var(--paper);
+    display: block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+  .stmt-sign-cinematic .hand-sig {
+    font-family: var(--hand);
+    font-size: 48px;
+    color: var(--amber);
+    transform: rotate(-3deg);
+    display: inline-block;
+  }
+
+  /* ACT I SPLIT */
+  .act1-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+    align-items: center;
+    gap: 60px;
+    padding: 100px 60px;
+  }
+  .act1-text { padding-right: 40px; }
+
+  .phone-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+  .phone-wrap::before {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(212, 164, 58, 0.15), transparent 70%);
+    border-radius: 50%;
+    z-index: 0;
+  }
+  .phone {
+    background: #0a0806;
+    border-radius: 44px;
+    padding: 14px;
+    border: 2px solid #1a1612;
+    box-shadow:
+      0 40px 80px rgba(0,0,0,0.8),
+      0 0 0 1px rgba(232, 220, 196, 0.05),
+      inset 0 0 0 1px rgba(255,255,255,0.03);
+    position: relative;
+    z-index: 1;
+    transform: rotate(-2deg);
+    transition: transform 0.6s;
+    max-width: 380px;
+    width: 100%;
+  }
+  .phone:hover { transform: rotate(0deg) scale(1.02); }
+  .phone-notch {
+    width: 120px;
+    height: 24px;
+    background: #000;
+    border-radius: 0 0 16px 16px;
+    margin: 0 auto 8px;
+  }
+  .phone-screen {
+    background: linear-gradient(180deg, #1a1612, #0a0806);
+    border-radius: 32px;
+    height: 600px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .phone-screen::-webkit-scrollbar { width: 3px; }
+  .phone-screen::-webkit-scrollbar-thumb { background: var(--red); }
+  .phone-top {
+    text-align: center;
+    padding: 14px;
+    border-bottom: 1px solid rgba(232, 220, 196, 0.08);
+    position: sticky;
+    top: 0;
+    background: linear-gradient(180deg, #1a1612, #1a1612);
+    z-index: 10;
+  }
+  .phone-top .name {
+    font-family: var(--serif);
+    font-size: 17px;
+    color: var(--paper);
+    letter-spacing: 1px;
+  }
+  .phone-top .status {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--red);
+    letter-spacing: 3px;
+    margin-top: 4px;
+    font-weight: bold;
+  }
+  .phone-messages {
+    padding: 18px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .msg {
+    max-width: 82%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 13px;
+    line-height: 1.45;
+    font-family: var(--serif);
+    opacity: 0;
+    position: relative;
+    transition: all 0.5s;
+  }
+  .msg.visible { opacity: 1; }
+  .msg.in {
+    background: var(--paper);
+    color: var(--ink);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+  }
+  .msg.out {
+    background: rgba(232, 220, 196, 0.15);
+    color: var(--paper);
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+    border: 1px solid rgba(232, 220, 196, 0.1);
+  }
+  .msg .time {
+    display: block;
+    font-size: 9px;
+    opacity: 0.5;
+    margin-top: 4px;
+    font-family: var(--mono);
+    letter-spacing: 1px;
+  }
+  .msg.key {
+    box-shadow: 0 0 0 2px var(--red), 0 0 20px var(--red-glow);
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 600;
+    animation: keyPulse 2.5s infinite;
+  }
+  @keyframes keyPulse {
+    0%, 100% { box-shadow: 0 0 0 2px var(--red), 0 0 20px var(--red-glow); }
+    50% { box-shadow: 0 0 0 2px var(--red), 0 0 35px var(--red-glow), 0 0 50px var(--red-glow); }
+  }
+  .msg.key::after {
+    content: '⚠';
+    position: absolute;
+    top: -10px; right: -10px;
+    background: var(--red);
+    color: var(--paper);
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: bold;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+  .msg.date-sep {
+    align-self: center;
+    background: transparent;
+    color: var(--aged);
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 3px;
+    padding: 6px 14px;
+    border: 1px solid rgba(232, 220, 196, 0.15);
+    border-radius: 20px;
+    max-width: none;
+  }
+  .msg.failed {
+    background: rgba(184, 32, 32, 0.15);
+    color: var(--red);
+    border: 1px solid var(--red);
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+  .msg.failed::after {
+    content: '✕';
+    position: absolute;
+    top: 50%; right: -24px;
+    transform: translateY(-50%);
+    color: var(--red);
+    font-size: 14px;
+    font-weight: bold;
+  }
+  .phone-hint {
+    position: absolute;
+    bottom: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--aged);
+    opacity: 0.6;
+    white-space: nowrap;
+  }
+
+  /* ACT II */
+  .act2-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 100px 60px;
+  }
+  .four-min-display {
+    margin: 60px 0 40px;
+    text-align: center;
+    position: relative;
+  }
+  .four-min-display .big-num {
+    font-family: var(--mono);
+    font-size: clamp(120px, 20vw, 280px);
+    font-weight: bold;
+    color: var(--red);
+    line-height: 1;
+    letter-spacing: -8px;
+    text-shadow: 0 0 60px var(--red-glow);
+    position: relative;
+    display: inline-block;
+  }
+  .four-min-display .big-num::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, var(--red-glow), transparent 70%);
+    filter: blur(40px);
+    z-index: -1;
+    animation: numGlow 3s infinite;
+  }
+  @keyframes numGlow {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+  .four-min-display .label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 8px;
+    color: var(--aged);
+    margin-top: 20px;
+  }
+
+  .timeline-interactive { margin-top: 80px; position: relative; }
+  .timeline-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    padding: 0 20px;
+    margin-bottom: 60px;
+  }
+  .timeline-bar::before {
+    content: '';
+    position: absolute;
+    left: 20px; right: 20px;
+    top: 50%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--red), var(--amber), var(--red));
+    transform: translateY(-50%);
+    z-index: 0;
+  }
+  .timeline-point {
+    position: relative;
+    z-index: 2;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.4s;
+  }
+  .timeline-point .dot {
+    width: 24px; height: 24px;
+    background: var(--black);
+    border: 2px solid var(--amber);
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    transition: all 0.4s;
+    position: relative;
+  }
+  .timeline-point .dot::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    background: var(--amber);
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .timeline-point:hover .dot {
+    border-color: var(--red);
+    transform: scale(1.2);
+    box-shadow: 0 0 20px var(--red-glow);
+  }
+  .timeline-point:hover .dot::before { opacity: 1; background: var(--red); }
+  .timeline-point.active .dot {
+    border-color: var(--red);
+    background: var(--red);
+    box-shadow: 0 0 30px var(--red-glow);
+    transform: scale(1.3);
+  }
+  .timeline-point.active .dot::before { opacity: 0; }
+  .timeline-point .time {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--aged);
+    transition: color 0.4s;
+  }
+  .timeline-point:hover .time,
+  .timeline-point.active .time { color: var(--paper); }
+
+  .timeline-detail {
+    background: linear-gradient(180deg, rgba(26, 22, 18, 0.6), rgba(10, 9, 8, 0.8));
+    border: 1px solid rgba(184, 32, 32, 0.3);
+    padding: 50px;
+    min-height: 280px;
+    position: relative;
+    backdrop-filter: blur(10px);
+    transition: all 0.5s;
+  }
+  .timeline-detail::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--red);
+    box-shadow: 0 0 20px var(--red-glow);
+  }
+  .timeline-detail .td-time {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: var(--red);
+    margin-bottom: 14px;
+    font-weight: bold;
+  }
+  .timeline-detail .td-title {
+    font-family: var(--serif);
+    font-size: 32px;
+    color: var(--paper);
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+  .timeline-detail .td-title em { color: var(--amber); font-style: italic; }
+  .timeline-detail .td-text {
+    font-family: var(--serif);
+    font-size: 17px;
+    color: var(--bone);
+    line-height: 1.7;
+    max-width: 700px;
+  }
+  .timeline-detail .td-agent {
+    margin-top: 20px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--amber);
+  }
+
+  /* PHOTO SCENES */
+  .photo-scene {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 100px 60px;
+    overflow: hidden;
+  }
+  .photo-scene .bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #1a1410, #0a0806);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .photo-scene:hover .bg { transform: scale(1.04); }
+  .photo-scene .bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 30% 40%, rgba(212, 164, 58, 0.15), transparent 50%),
+      radial-gradient(circle at 70% 60%, rgba(184, 32, 32, 0.1), transparent 50%);
+  }
+  .photo-scene .bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.9) 100%);
+  }
+  .photo-scene .placeholder {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    color: var(--aged);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+    opacity: 0.5;
+  }
+  .photo-scene .placeholder .icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+    opacity: 0.4;
+    filter: grayscale(1);
+  }
+  .photo-scene .placeholder .desc {
+    max-width: 400px;
+    margin: 0 auto;
+    line-height: 1.6;
+    font-size: 10px;
+    opacity: 0.7;
+  }
+  .photo-scene .placeholder .label {
+    margin-top: 16px;
+    color: var(--red);
+    font-size: 10px;
+    letter-spacing: 4px;
+    padding: 4px 12px;
+    border: 1px solid var(--red);
+    display: inline-block;
+  }
+
+  .photo-scene .caption {
+    position: absolute;
+    bottom: 80px; left: 60px; right: 60px;
+    z-index: 3;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .photo-scene .caption .left { max-width: 600px; }
+  .photo-scene .caption .location {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--amber);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .photo-scene .caption .location::before {
+    content: '';
+    width: 20px; height: 1px;
+    background: var(--amber);
+  }
+  .photo-scene .caption h3 {
+    font-family: var(--serif);
+    font-size: clamp(32px, 5vw, 64px);
+    font-weight: 300;
+    color: var(--paper);
+    line-height: 1.1;
+    margin-bottom: 14px;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.8);
+  }
+  .photo-scene .caption h3 em { color: var(--red); font-style: italic; }
+  .photo-scene .caption p {
+    font-family: var(--serif);
+    font-size: 17px;
+    color: var(--bone);
+    line-height: 1.6;
+    max-width: 500px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+  }
+  .photo-scene .caption .meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--aged);
+    text-align: right;
+  }
+  .photo-scene .caption .meta b {
+    color: var(--paper);
+    display: block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+
+  /* SPLIT */
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+  }
+  .split .split-photo {
+    position: relative;
+    background: linear-gradient(135deg, #1a1410, #0a0806);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .split .split-photo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(212, 164, 58, 0.1), transparent 60%);
+  }
+  .split .split-photo .placeholder {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    color: var(--aged);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+    opacity: 0.5;
+    padding: 40px;
+  }
+  .split .split-photo .placeholder .icon {
+    font-size: 56px;
+    margin-bottom: 16px;
+    opacity: 0.4;
+  }
+  .split .split-photo .placeholder .desc {
+    max-width: 300px;
+    margin: 0 auto;
+    line-height: 1.6;
+    font-size: 10px;
+    opacity: 0.7;
+  }
+  .split .split-photo .placeholder .label {
+    margin-top: 14px;
+    color: var(--red);
+    font-size: 10px;
+    letter-spacing: 4px;
+    padding: 4px 12px;
+    border: 1px solid var(--red);
+    display: inline-block;
+  }
+  .split .split-text {
+    padding: 100px 80px;
+    background: var(--deep);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+  .split .split-text::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 10%; bottom: 10%;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--red), transparent);
+  }
+
+  /* TEAM */
+  .team-mosaic {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+    margin-top: 60px;
+  }
+  .agent-cell {
+    aspect-ratio: 3/4;
+    background: linear-gradient(135deg, #1a1410, #0a0806);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.6s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .agent-cell:hover {
+    transform: scale(1.02);
+    z-index: 10;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+  }
+  .agent-cell::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 30%, rgba(212, 164, 58, 0.15), transparent 60%);
+  }
+  .agent-cell .placeholder {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    color: var(--aged);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    opacity: 0.5;
+    padding: 30px;
+  }
+  .agent-cell .placeholder .icon {
+    font-size: 48px;
+    margin-bottom: 14px;
+    opacity: 0.4;
+  }
+  .agent-cell .placeholder .desc {
+    font-size: 9px;
+    line-height: 1.5;
+    opacity: 0.7;
+    max-width: 200px;
+    margin: 0 auto;
+  }
+  .agent-cell .placeholder .label {
+    margin-top: 12px;
+    color: var(--red);
+    font-size: 9px;
+    letter-spacing: 3px;
+  }
+  .agent-cell .info {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 20px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.95));
+    z-index: 2;
+  }
+  .agent-cell .info .name {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--paper);
+    margin-bottom: 4px;
+    line-height: 1.1;
+  }
+  .agent-cell .info .role {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--amber);
+    margin-bottom: 6px;
+  }
+  .agent-cell .info .location {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--aged);
+  }
+
+  /* INTERROGATION */
+  .int-photo-bg {
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .int-photo-bg .bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #1a1410, #0a0806);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .int-photo-bg .bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(212, 164, 58, 0.2), transparent 50%),
+      radial-gradient(circle at 50% 70%, rgba(184, 32, 32, 0.1), transparent 50%);
+  }
+  .int-photo-bg .bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.7), rgba(0,0,0,0.85));
+  }
+  .int-photo-bg .placeholder {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    color: var(--aged);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+    opacity: 0.5;
+  }
+  .int-photo-bg .placeholder .icon {
+    font-size: 72px;
+    margin-bottom: 20px;
+    opacity: 0.4;
+  }
+  .int-photo-bg .placeholder .desc {
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.6;
+    font-size: 10px;
+    opacity: 0.7;
+  }
+  .int-photo-bg .placeholder .label {
+    margin-top: 16px;
+    color: var(--red);
+    font-size: 10px;
+    letter-spacing: 4px;
+    padding: 4px 12px;
+    border: 1px solid var(--red);
+    display: inline-block;
+  }
+
+  .interrogation-scene {
+    background:
+      radial-gradient(ellipse at 50% 30%, rgba(212, 164, 58, 0.08), transparent 60%),
+      linear-gradient(180deg, #050403, #000);
+    position: relative;
+    overflow: hidden;
+    padding: 120px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .interrogation-scene::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 20%, rgba(212, 164, 58, 0.15), transparent 50%);
+    animation: flicker 5s infinite;
+    pointer-events: none;
+  }
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    3% { opacity: 0.4; }
+    6% { opacity: 1; }
+    7% { opacity: 0.6; }
+    10% { opacity: 1; }
+    50% { opacity: 0.95; }
+    52% { opacity: 0.5; }
+    54% { opacity: 1; }
+  }
+  .interrogation-scene .scanlines {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg,
+      transparent 0, transparent 3px,
+      rgba(0,0,0,0.25) 3px, rgba(0,0,0,0.25) 4px);
+    pointer-events: none;
+    opacity: 0.5;
+  }
+  .int-container {
+    max-width: 1000px;
+    width: 100%;
+    position: relative;
+    z-index: 2;
+  }
+  .int-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(232, 220, 196, 0.1);
+    margin-bottom: 50px;
+  }
+  .int-header .rec {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--red);
+    font-weight: bold;
+  }
+  .int-header .rec .dot {
+    width: 10px; height: 10px;
+    background: var(--red);
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+    box-shadow: 0 0 10px var(--red), 0 0 20px var(--red-glow);
+  }
+  .int-header .meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--aged);
+    text-align: right;
+  }
+  .int-header .meta b {
+    color: var(--paper);
+    display: block;
+    font-size: 12px;
+    letter-spacing: 4px;
+    margin-bottom: 4px;
+  }
+
+  .dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+  .line {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 30px;
+    align-items: start;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .line.in { opacity: 1; transform: translateY(0); }
+  .speaker {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 4px;
+    padding-top: 14px;
+    position: relative;
+    font-weight: bold;
+  }
+  .speaker::before {
+    content: '';
+    position: absolute;
+    left: -20px; top: 18px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .speaker.puro { color: var(--amber); }
+  .speaker.puro::before {
+    background: var(--amber);
+    box-shadow: 0 0 10px var(--amber), 0 0 20px var(--amber-glow);
+    animation: pulse 2s infinite;
+  }
+  .speaker.suspect { color: var(--red); }
+  .speaker.suspect::before {
+    background: var(--red);
+    box-shadow: 0 0 10px var(--red);
+  }
+  .speech {
+    font-family: var(--serif);
+    font-size: 20px;
+    line-height: 1.6;
+    padding: 20px 26px;
+    border-left: 2px solid rgba(232, 220, 196, 0.1);
+    color: var(--paper);
+    position: relative;
+  }
+  .line.puro-line .speech { border-color: var(--amber); }
+  .line.suspect-line .speech { border-color: var(--red); }
+  .speech em {
+    color: var(--amber);
+    font-style: italic;
+    font-weight: 500;
+  }
+  .speech .pause {
+    display: block;
+    color: var(--aged);
+    opacity: 0.5;
+    font-style: italic;
+    font-size: 13px;
+    font-family: var(--mono);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+  .speech .key {
+    background: rgba(184, 32, 32, 0.3);
+    padding: 2px 8px;
+    color: var(--paper);
+    border-bottom: 2px solid var(--red);
+    font-weight: bold;
+    box-shadow: 0 0 20px var(--red-glow);
+  }
+  .speech .evidence {
+    display: inline-block;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 5px 12px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin: 4px 4px 4px 0;
+    transform: rotate(-2deg);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    border-left: 3px solid var(--red);
+  }
+  .speech .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background: var(--paper);
+    margin-left: 2px;
+    animation: blink 0.8s infinite;
+    vertical-align: text-bottom;
+  }
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+
+  .red-flash {
+    position: fixed;
+    inset: 0;
+    background: var(--red);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9998;
+  }
+  .red-flash.active { animation: redFlash 1.2s; }
+  @keyframes redFlash {
+    0% { opacity: 0; }
+    15% { opacity: 0.4; }
+    30% { opacity: 0; }
+    45% { opacity: 0.25; }
+    60% { opacity: 0; }
+    100% { opacity: 0; }
+  }
+
+  /* PROTOCOL - CINEMATIC */
+  .protocol-scene {
+    min-height: 100vh;
+    background: var(--black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 100px 40px;
+    position: relative;
+  }
+  .protocol-content {
+    max-width: 900px;
+    width: 100%;
+    text-align: left;
+  }
+  .proto-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--aged);
+    margin-bottom: 40px;
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 1s;
+  }
+  .proto-meta.in { opacity: 1; transform: translateY(0); }
+  .proto-meta span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .proto-meta .dot {
+    width: 6px; height: 6px;
+    background: var(--red);
+    border-radius: 50%;
+  }
+  .proto-title-block {
+    margin-bottom: 60px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1.2s;
+  }
+  .proto-title-block.in { opacity: 1; transform: translateY(0); }
+  .proto-title-block .label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 6px;
+    color: var(--red);
+    margin-bottom: 16px;
+    font-weight: bold;
+  }
+  .proto-title-block h2 {
+    font-family: var(--serif);
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 300;
+    color: var(--paper);
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .proto-title-block .case-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: var(--aged);
+  }
+  .proto-body-cinematic {
+    font-family: var(--serif);
+    font-size: clamp(16px, 1.8vw, 20px);
+    line-height: 1.7;
+    color: var(--bone);
+    max-width: 800px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1s 0.3s;
+  }
+  .proto-body-cinematic.in { opacity: 1; transform: translateY(0); }
+  .proto-section-cinematic {
+    margin-bottom: 40px;
+  }
+  .proto-section-cinematic .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--red);
+    margin-bottom: 16px;
+    font-weight: bold;
+  }
+  .proto-section-cinematic p {
+    margin-bottom: 16px;
+  }
+  .proto-section-cinematic ul {
+    list-style: none;
+    padding-left: 0;
+  }
+  .proto-section-cinematic ul li {
+    padding: 8px 0 8px 24px;
+    position: relative;
+    border-bottom: 1px solid rgba(232, 220, 196, 0.05);
+    font-size: 16px;
+  }
+  .proto-section-cinematic ul li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--red);
+    font-weight: bold;
+  }
+  .proto-section-cinematic .red {
+    color: var(--red);
+    font-weight: bold;
+  }
+  .proto-signs-cinematic {
+    margin-top: 60px;
+    padding-top: 40px;
+    border-top: 1px solid rgba(232, 220, 196, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 40px;
+    flex-wrap: wrap;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 1s 0.5s;
+  }
+  .proto-signs-cinematic.in { opacity: 1; transform: translateY(0); }
+  .proto-signs-cinematic .sig-info {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--aged);
+  }
+  .proto-signs-cinematic .sig-info b {
+    color: var(--paper);
+    display: block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+  .proto-signs-cinematic .hand {
+    font-family: var(--hand);
+    font-size: 48px;
+    margin-bottom: -10px;
+    display: inline-block;
+  }
+  .proto-signs-cinematic .hand-left {
+    color: var(--amber);
+    transform: rotate(-3deg);
+  }
+  .proto-signs-cinematic .hand-right {
+    color: var(--red);
+    transform: rotate(4deg);
+  }
+
+  /* FINAL */
+  .final-scene {
+    min-height: 100vh;
+    background: var(--black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 100px 40px;
+    position: relative;
+  }
+  .final-scene::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(184, 32, 32, 0.06), transparent 60%);
+  }
+  .final-content {
+    max-width: 800px;
+    position: relative;
+    z-index: 1;
+  }
+  .final-content .sign {
+    font-family: var(--hand);
+    font-size: clamp(48px, 8vw, 96px);
+    color: var(--amber);
+    margin-bottom: 30px;
+    transform: rotate(-3deg);
+    display: inline-block;
+  }
+  .final-content .name {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 6px;
+    color: var(--paper);
+    margin-bottom: 6px;
+  }
+  .final-content .badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--aged);
+    margin-bottom: 60px;
+  }
+  .final-content .quote {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(22px, 3vw, 32px);
+    color: var(--paper);
+    line-height: 1.4;
+    margin-bottom: 60px;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .final-content .quote em { color: var(--red); }
+  .final-content .memorial {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: var(--red);
+    padding-top: 40px;
+    border-top: 1px solid rgba(184, 32, 32, 0.3);
+    display: inline-block;
+  }
+
+  footer {
+    padding: 60px 40px;
+    text-align: center;
+    background: var(--black);
+    border-top: 1px solid rgba(232, 220, 196, 0.08);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--aged);
+  }
+  footer .case {
+    color: var(--red);
+    font-size: 12px;
+    letter-spacing: 8px;
+    margin-bottom: 16px;
+    font-weight: bold;
+  }
+
+  /* ===================== REAL DOCUMENT FORMS ===================== */
+  .doc-scene {
+    min-height: 100vh;
+    padding: 120px 24px 140px;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(212, 164, 58, 0.06), transparent 55%),
+      radial-gradient(ellipse at 50% 100%, rgba(184, 32, 32, 0.05), transparent 60%),
+      #070605;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .doc-scene::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,.18) 3px 4px);
+    opacity: .3;
+    pointer-events: none;
+  }
+  .doc-wrap {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 980px;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+  .doc-kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--aged);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 1s;
+  }
+  .doc-kicker.in { opacity: 1; transform: translateY(0); }
+  .doc-kicker .num { color: var(--red); font-weight: bold; }
+  .doc-kicker .dim { opacity: .6; }
+
+  .paper {
+    position: relative;
+    background:
+      radial-gradient(ellipse at 18% 0%, rgba(122, 86, 40, 0.10), transparent 55%),
+      radial-gradient(ellipse at 88% 100%, rgba(92, 62, 28, 0.14), transparent 60%),
+      #efe5cd;
+    color: #1a1611;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.85;
+    padding: 66px 72px 58px;
+    box-shadow:
+      0 50px 100px rgba(0, 0, 0, 0.75),
+      0 18px 40px rgba(0, 0, 0, 0.55),
+      0 0 0 1px rgba(255, 255, 255, 0.05);
+    transform: translateY(30px) rotate(-0.3deg);
+    opacity: 0;
+    transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden;
+  }
+  .paper.in { opacity: 1; transform: translateY(0) rotate(-0.3deg); }
+  .paper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+    opacity: .16;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  .paper::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 90px rgba(88, 56, 22, 0.28), inset 0 0 6px rgba(255,255,255,.4);
+    pointer-events: none;
+  }
+
+  .punch {
+    position: absolute;
+    left: 24px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #080706;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,.9), 0 0 0 1px rgba(0,0,0,.25);
+  }
+  .punch-1 { top: 24%; }
+  .punch-2 { top: 72%; }
+
+  .watermark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(-28deg);
+    font-size: 92px;
+    letter-spacing: 24px;
+    font-weight: 700;
+    color: rgba(30, 20, 10, 0.05);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .in-stamp {
+    position: absolute;
+    left: 70px;
+    top: 58px;
+    border: 2px solid rgba(160, 30, 30, .55);
+    padding: 8px 12px;
+    color: rgba(160, 30, 30, .65);
+    font-size: 10px;
+    line-height: 1.6;
+    letter-spacing: 1px;
+    transform: rotate(-2deg);
+    text-transform: uppercase;
+    mix-blend-mode: multiply;
+    z-index: 3;
+  }
+  .in-stamp span { display: block; }
+
+  .doc-addressee {
+    margin-left: auto;
+    width: 62%;
+    text-align: right;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 8px;
+  }
+
+  .doc-title {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    margin: 34px 0 4px;
+    color: #14100c;
+  }
+  .doc-subtitle {
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 30px;
+    color: #3a3128;
+  }
+  .doc-headline { margin-bottom: 6px; }
+  .doc-headline .doc-title { margin-top: 10px; }
+
+  .doc-text { margin-top: 10px; }
+  .doc-text p {
+    text-indent: 1.5em;
+    margin-bottom: 12px;
+    text-align: justify;
+  }
+  .doc-text p.noindent { text-indent: 0; }
+  .doc-warning { margin-top: 26px; font-weight: 700; }
+  .doc-h {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin: 28px 0 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(30, 20, 10, 0.15);
+  }
+
+  .doc-meta { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+  .doc-meta td { border: none; padding: 0; vertical-align: top; font-size: 13px; }
+  .doc-meta .t-right { text-align: right; }
+
+  .doc-persons { width: 100%; border-collapse: collapse; margin: 10px 0 16px; }
+  .doc-persons td { border: none; padding: 3px 0; vertical-align: top; font-size: 13px; }
+  .doc-persons td:first-child { width: 28px; }
+
+  .doc-grid { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 12.5px; }
+  .doc-grid th, .doc-grid td {
+    border: 1px solid rgba(30, 20, 10, 0.45);
+    padding: 7px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .doc-grid th { background: rgba(30, 20, 10, 0.06); font-weight: 700; letter-spacing: 1px; }
+  .doc-grid th:first-child, .doc-grid td:first-child { width: 36px; text-align: center; }
+  .doc-grid th:last-child, .doc-grid td:last-child { width: 80px; text-align: center; }
+
+  .doc-sign-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 40px;
+    align-items: flex-end;
+    margin-top: 46px;
+    flex-wrap: wrap;
+  }
+  .doc-signature { white-space: nowrap; }
+  .doc-reg {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px dashed rgba(30, 20, 10, 0.3);
+    font-size: 11.5px;
+    line-height: 1.9;
+    color: #3a3128;
+  }
+  .doc-reg .dim { opacity: .7; }
+
+  .stamp {
+    position: absolute;
+    width: 178px;
+    height: 178px;
+    border: 2px solid rgba(165, 28, 28, 0.55);
+    border-radius: 50%;
+    color: rgba(165, 28, 28, 0.6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 9.5px;
+    letter-spacing: 2px;
+    line-height: 1.7;
+    transform: rotate(-12deg);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .stamp::before {
+    content: '';
+    position: absolute;
+    inset: 9px;
+    border: 1px solid rgba(165, 28, 28, 0.35);
+    border-radius: 50%;
+  }
+  .stamp-sfpd { right: 64px; bottom: 150px; }
+  .stamp-2 { right: 64px; bottom: 120px; }
+  .stamp-mid { font-size: 13px; font-weight: 700; letter-spacing: 3px; margin: 4px 0; }
+  .stamp-bottom { font-size: 10px; letter-spacing: 2px; }
+
+  .paper-footer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 16px;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: rgba(30, 20, 10, 0.45);
+    text-transform: uppercase;
+  }
+
+  .doc-continued {
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #3a3128;
+    border-bottom: 1px solid rgba(30, 20, 10, 0.2);
+    padding-bottom: 10px;
+    margin-bottom: 26px;
+  }
+
+  .doc-sign-block {
+    margin-top: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 12.5px;
+  }
+  .sig-role { display: inline-block; width: 130px; color: #3a3128; }
+
+  .doc-attachment { margin-top: 34px; }
+  .att-label { font-size: 10px; letter-spacing: 3px; color: #3a3128; margin-bottom: 10px; }
+  .att-frame {
+    display: inline-block;
+    padding: 8px;
+    background: #f7f0de;
+    border: 1px solid rgba(30, 20, 10, 0.25);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    transform: rotate(-1.2deg);
+  }
+  .att-frame img {
+    display: block;
+    width: 240px;
+    height: 300px;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.15) sepia(.12);
+  }
+  .att-caption { margin-top: 8px; font-size: 10px; letter-spacing: 2px; color: #3a3128; }
+
+  /* ===================== PHOTO ASSETS ===================== */
+  .agent-cell { background: #050403; }
+  .agent-cell img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(.82) contrast(1.08) brightness(.92);
+    transition: transform .9s cubic-bezier(.22,1,.36,1), filter .9s;
+  }
+  .agent-cell:hover img { transform: scale(1.07); filter: saturate(1) contrast(1.05) brightness(1); }
+  .agent-cell::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, transparent 35%, rgba(0,0,0,.55) 70%, rgba(0,0,0,.95) 100%);
+    pointer-events: none;
+  }
+  .agent-cell .info { z-index: 3; }
+
+  .split .split-photo { background: #050403; }
+  .split .split-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(.85) contrast(1.08) brightness(.9);
+  }
+  .split .split-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(0,0,0,.55) 100%);
+    pointer-events: none;
+  }
+
+  .photo-scene .bg img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(.8) contrast(1.1) brightness(.75);
+  }
+  .int-photo-bg .bg img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(.75) contrast(1.12) brightness(.7);
+  }
+
+  @media (max-width: 700px) {
+    .paper { padding: 46px 26px 44px; font-size: 12.5px; }
+    .doc-addressee { width: 100%; }
+    .in-stamp { position: static; display: inline-block; margin-bottom: 18px; transform: rotate(-1deg); }
+    .doc-sign-row { flex-direction: column; align-items: flex-start; gap: 18px; }
+    .stamp-sfpd, .stamp-2 { right: 16px; bottom: 90px; width: 140px; height: 140px; font-size: 8px; }
+    .watermark { font-size: 52px; letter-spacing: 12px; }
+    .punch { display: none; }
+    .doc-grid { font-size: 11px; }
+    .att-frame img { width: 200px; height: 250px; }
+    .sig-role { width: 100px; }
+  }
+
+  @media (max-width: 900px) {
+    .letterbox { height: 40px; }
+    .scene-content, .photo-scene, .interrogation-scene, .act2-wrap { padding-left: 24px; padding-right: 24px; }
+    .photo-scene .caption { left: 24px; right: 24px; bottom: 60px; }
+    .act1-split { grid-template-columns: 1fr; padding: 80px 24px; gap: 40px; }
+    .act1-text { padding-right: 0; }
+    .split { grid-template-columns: 1fr; }
+    .split .split-text { padding: 60px 24px; }
+    .team-mosaic { grid-template-columns: 1fr; }
+    .line { grid-template-columns: 1fr; gap: 8px; }
+    .speaker::before { display: none; }
+    .int-header { flex-direction: column; gap: 14px; align-items: flex-start; }
+    .int-header .meta { text-align: left; }
+    .timeline-bar { flex-wrap: wrap; gap: 20px; }
+    .timeline-bar::before { display: none; }
+    .timeline-detail { padding: 30px 20px; }
+  }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="grain"></div>
+<div class="letterbox top"></div>
+<div class="letterbox bottom"></div>
+<div class="red-flash" id="redFlash"></div>
+
+<!-- PROLOGUE -->
+<section class="prologue">
+  <div class="year">SAN FIERRO · DECEMBER 2026</div>
+  <h1 class="main-title">
+    <span class="case">CASE · № 108</span>
+    Четыре минуты<br><span class="accent">тишины</span>
+  </h1>
+  <p class="tagline">Один архивариус. Одна папка, которой не существует.<br>Четыре минуты без камер. И команда, которая услышала то, что другие хотели забыть навсегда.</p>
+  <div class="meta-line">
+    <span><span class="dot"></span>SFPD DETECTIVE BUREAU</span>
+    <span>08.12 — 11.12.2026</span>
+    <span>3 ОПЕРАТИВНИКА · 3 ТОЧКИ</span>
+    <span>CLOSED</span>
+  </div>
+  <div class="scroll-hint">SCROLL TO BEGIN ▾</div>
+</section>
+
+<!-- STATEMENT — OFFICIAL DOCUMENT -->
+<section class="doc-scene">
+  <div class="doc-wrap">
+    <div class="doc-kicker" data-reveal>
+      <span class="num">АКТ 0</span>
+      <span>ЗАЯВЛЕНИЕ О ПРЕСТУПЛЕНИИ</span>
+      <span class="dim">08.12.2026 · 19:42 · ВХОДЯЩИЙ №108</span>
+    </div>
+
+    <div class="paper" data-reveal>
+      <div class="punch punch-1"></div>
+      <div class="punch punch-2"></div>
+      <div class="watermark">КОПИЯ</div>
+
+      <div class="in-stamp">
+        <span>ВХОДЯЩИЙ № 108/26</span>
+        <span>08.12.2026 · 19:42</span>
+        <span>SFPD · ДЕЖУРНАЯ ЧАСТЬ</span>
+      </div>
+
+      <div class="doc-addressee">
+        Начальнику Detective Bureau<br>
+        San Fierro Police Department<br>
+        г. San Fierro, Mission St., 1<br><br>
+        от Cross Evelyn Marie,<br>
+        14.03.1991 г.р., проживающей:<br>
+        г. San Fierro, Ocean Docks,<br>
+        Warehouse Row, 7, кв. 3<br>
+        тел. +1 (555) 014-22-08<br>
+        паспорт SF № 4471-220918
+      </div>
+
+      <div class="doc-title">ЗАЯВЛЕНИЕ</div>
+      <div class="doc-subtitle">о преступлении</div>
+
+      <div class="doc-text">
+        <p>Прошу провести проверку и привлечь к установленной законом ответственности неизвестных мне лиц, причастных к безвестному исчезновению Sloane Victor (Виктора Слоуна), 12.06.1987 г.р., архивариуса городского архива г. San Fierro, а также к фальсификации архивной документации.</p>
+
+        <p>Обстоятельства, ставшие мне известными, следующие.</p>
+
+        <p>С 04.12.2026 по 06.12.2026 V. Sloane, мой бывший коллега по архивному управлению, направлял мне SMS-сообщения, в которых сообщал о выявленных им несоответствиях в архивных документах: о поддельных подписях, в том числе о подписи, проставленной от его имени на документе, который он никогда не подписывал, и о документах с одинаковыми учётными номерами.</p>
+
+        <p>06.12.2026 в 18:42 он сообщил мне о существовании папки с номером 0000, которая официально в реестре не значится и, по его словам, содержит материалы о подделках за пять лет. В 18:48 он написал: «Если меня не станет — не ищи того, кто забрал документы. Ищи того, кто стёр их из реальности». В 22:05 он сообщил, что находится в здании архива и что камеры наблюдения «моргают». После 22:07 связь с ним прервалась; мои сообщения и звонки с 22:15 06.12.2026 и в течение 07.12.2026 остались без ответа и доставки.</p>
+
+        <p>По сведениям, полученным мною от сотрудников архива, видеонаблюдение в северном крыле здания не работало с 22:08 до 22:12 06.12.2026. На рабочем столе V. Sloane обнаружены разбитые наручные часы со стрелками, остановившимися на 22:11, а также следы, похожие на кровь.</p>
+
+        <p>Полагаю, что исчезновение V. Sloane связано с его сообщением о фальсификации архивных документов и папкой №0000.</p>
+
+        <p class="noindent">Приложение: распечатка SMS-переписки с V. Sloane за 04–07.12.2026 на 4 л.; фотография рабочего места V. Sloane на 1 л.</p>
+
+        <p class="doc-warning noindent">Об ответственности за заведомо ложный донос предупреждена.</p>
+      </div>
+
+      <div class="doc-sign-row">
+        <div>«08» декабря 2026 г.</div>
+        <div class="doc-signature">_______________ / E. Cross /</div>
+      </div>
+
+      <div class="doc-reg">
+        Заявление принято 08.12.2026 в 19 ч. 42 мин. следователем Detective Bureau Puro Sao (badge 4471).<br>
+        Зарегистрировано в КУСП за № 108/26 от 08.12.2026. Талон-уведомление выдан заявителю.<br>
+        <span class="dim">Принял: _______________ / P. Sao /</span>
+      </div>
+
+      <div class="stamp stamp-sfpd">
+        <span>SAN FIERRO POLICE DEPT.</span>
+        <span class="stamp-mid">SFPD</span>
+        <span>DETECTIVE BUREAU</span>
+        <span class="stamp-bottom">08 ДЕК 2026</span>
+      </div>
+
+      <div class="paper-footer">CASE №108 · ЗАЯВЛЕНИЕ · ЛИСТ 1 ИЗ 1</div>
+    </div>
+  </div>
+</section>
+
+<!-- ACT I -->
+<section class="act1-split">
+  <div class="act1-text">
+    <div class="chapter" data-reveal><span class="num">АКТ I</span> · ПЕРЕПИСКА · 04–07.12.2026</div>
+    <h2 class="title l" data-reveal>Двадцать три<br>сообщения.</h2>
+    <p class="subtitle" data-reveal>Четыре дня. И одно, которое изменило всё.</p>
+    <div class="body-text" data-reveal>
+      <p>Victor писал Evelyn. Она отвечала. Потом он перестал писать. Навсегда.</p>
+    </div>
+  </div>
+
+  <div class="phone-wrap" data-reveal>
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="phone-top">
+          <div class="name">V. SLOANE</div>
+          <div class="status">SMS · 04–07.12.2026</div>
+        </div>
+        <div class="phone-messages" id="phoneMessages"></div>
+      </div>
+    </div>
+    <div class="phone-hint">▾ ПРОКРУТИТЕ ПЕРЕПИСКУ</div>
+  </div>
+</section>
+
+<!-- ACT II -->
+<section class="scene" style="padding-bottom: 0;">
+  <div class="scene-content" style="text-align: center;">
+    <div class="chapter" data-reveal style="justify-content: center;"><span class="num">АКТ II</span> · ИСЧЕЗНОВЕНИЕ · 06.12.2026 · 22:08</div>
+    <h2 class="title xl" data-reveal>Четыре минуты.<br><em>Без камер.</em></h2>
+    <p class="subtitle" data-reveal style="margin-left: auto; margin-right: auto;">22:08. Северное крыло архива. Камеры гаснут. 22:12. Включаются снова. За 240 секунд Victor Sloane перестаёт существовать.</p>
+  </div>
+</section>
+
+<section class="act2-wrap">
+  <div class="four-min-display" data-reveal>
+    <div class="big-num" id="bigNum">240</div>
+    <div class="label">СЕКУНД · БЕЗ КАМЕР · БЕЗ СВИДЕТЕЛЕЙ</div>
+  </div>
+
+  <div class="timeline-interactive" data-reveal>
+    <div class="timeline-bar">
+      <div class="timeline-point active" data-time="22:08" data-title="Камеры гаснут" data-text="Техник Thomas Reed удалённо отключает видеонаблюдение в северном крыле архива. На мониторах охраны — чёрный экран. Reed действует по указанию заказчика. Его авторизация в системе останется навсегда." data-agent="ТОЧКА B · СЕРВЕРНАЯ · TECH REED">
+        <div class="dot"></div>
+        <div class="time">22:08</div>
+      </div>
+      <div class="timeline-point" data-time="22:09" data-title="Ручной режим СКУД" data-text="Reed переводит систему контроля доступа в ручной режим. Теперь дверь можно открыть любой ID-картой — система не будет проверять лицо. Подделка карты уже готова. Она ждёт у служебного входа." data-agent="ТОЧКА B · СЕРВЕРНАЯ · TECH REED">
+        <div class="dot"></div>
+        <div class="time">22:09</div>
+      </div>
+      <div class="timeline-point" data-time="22:10" data-title="Дверь открывается" data-text="Охранник Robert Hayes покидает пост и открывает служебный выход. Victor Sloane выводят под видом «сотрудника ночной смены». На его запястьях — наручники. На лице — рассечение брови. Он сопротивляется, но его слишком много." data-agent="ТОЧКА A · АРХИВ · DET MEFFICAN (позднее установит)">
+        <div class="dot"></div>
+        <div class="time">22:10</div>
+      </div>
+      <div class="timeline-point" data-time="22:11" data-title="Часы разбиты" data-text="Victor, проходя через узкий проём, намеренно разбивает свои часы о косяк. Стрелки застывают на 22:11. Это — его метка. Для того, кто умеет слушать. Он знает: его не спасут. Но он может оставить след." data-agent="ТОЧКА A · АРХИВ · DET MEFFICAN (найдёт часы)">
+        <div class="dot"></div>
+        <div class="time">22:11</div>
+      </div>
+      <div class="timeline-point" data-time="22:12" data-title="Камеры включаются" data-text="Reed включает камеры обратно. На мониторах — пустой коридор. Victor Sloane исчез. Служебный вход закрыт. Охранник Hayes возвращается на пост. Курьер Daniel Mercer уезжает с портфелем, полным оригиналов. Через 18 часов Evelyn Cross подаст заявление. Через 72 часа Puro Sao найдёт тело." data-agent="ТОЧКА B · СЕРВЕРНАЯ · TECH REED">
+        <div class="dot"></div>
+        <div class="time">22:12</div>
+      </div>
+    </div>
+
+    <div class="timeline-detail" id="timelineDetail">
+      <div class="td-time">22:08 · 06.12.2026</div>
+      <div class="td-title">Камеры <em>гаснут</em></div>
+      <div class="td-text">Техник Thomas Reed удалённо отключает видеонаблюдение в северном крыле архива. На мониторах охраны — чёрный экран. Reed действует по указанию заказчика. Его авторизация в системе останется навсегда.</div>
+      <div class="td-agent">ТОЧКА B · СЕРВЕРНАЯ · TECH REED</div>
+    </div>
+  </div>
+</section>
+
+<!-- ACT III -->
+<section class="scene">
+  <div class="scene-content">
+    <div class="chapter" data-reveal><span class="num">АКТ III</span> · КОМАНДА · 08.12.2026 · 23:15</div>
+    <h2 class="title l" data-reveal>Трое <em>оперативников</em>.<br>Три точки. Один штаб.</h2>
+    <p class="subtitle" data-reveal>Puro Sao не работал один. Из штаба Detective Bureau он координировал двух оперативников, работавших одновременно на трёх точках города. Без права на ошибку.</p>
+  </div>
+</section>
+
+<section class="scene" style="padding-top: 0;">
+  <div class="scene-content">
+    <div class="team-mosaic">
+      <div class="agent-cell">
+        <img src="img/1.jpg" alt="Puro Sao — штаб Detective Bureau, карта города и рация" loading="lazy">
+        <div class="info">
+          <div class="name">Puro Sao</div>
+          <div class="role">LEAD · BADGE 4471</div>
+          <div class="location">ШТАБ · SFPD HQ · ДОПРОС</div>
+        </div>
+      </div>
+      <div class="agent-cell">
+        <img src="img/2.jpg" alt="Shaw Meffican — архив, разбитые часы на столе Victor" loading="lazy">
+        <div class="info">
+          <div class="name">Shaw Meffican</div>
+          <div class="role">DET · BADGE 4522</div>
+          <div class="location">ТОЧКА A · АРХИВ · ПРИЧАЛ D</div>
+        </div>
+      </div>
+      <div class="agent-cell">
+        <img src="img/3.jpg" alt="Leonardo Bragas — ночной КПП, портфель курьера" loading="lazy">
+        <div class="info">
+          <div class="name">Leonardo Bragas</div>
+          <div class="role">DET · BADGE 4399</div>
+          <div class="location">ТОЧКА C · КПП · АЭРОПОРТ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACT IV -->
+<section class="scene">
+  <div class="scene-content">
+    <div class="chapter" data-reveal><span class="num">АКТ IV</span> · РАССЛЕДОВАНИЕ · 09—10.12.2026</div>
+    <h2 class="title l" data-reveal>Они шли<br>по <em>следам</em>.</h2>
+    <p class="subtitle" data-reveal>Meffican — в архиве и на причале. Leonardo — на КПП и в аэропорту. Puro — в штабе и в комнате допроса. Все одновременно. Все без права на ошибку.</p>
+  </div>
+</section>
+
+<section class="split">
+  <div class="split-photo">
+    <img src="img/4.jpg" alt="Архив — разбитые часы, стрелки застыли на 22:11" loading="lazy">
+  </div>
+  <div class="split-text">
+    <div class="chapter" data-reveal><span class="num">ТОЧКА A</span> · MEFFICAN · АРХИВ</div>
+    <h2 class="title m" data-reveal>Часы, которые <em>говорят</em>.</h2>
+    <div class="body-text" data-reveal>
+      <p>Meffican вошёл в архив первым. Рабочее место Victor — в беспорядке. На столе — разбитые часы. Стрелки застыли на <em>22:11</em>.</p>
+      <p>Ровно середина «четырёх минут тишины».</p>
+      <p>Victor оставил метку. Для того, кто умеет слушать. Meffican умеет.</p>
+      <p>Под фальш-полом серверной он найдёт <em>Папку №0000</em>. Пять лет подделок. Всё — в его руках.</p>
+    </div>
+  </div>
+</section>
+
+<section class="split">
+  <div class="split-text">
+    <div class="chapter" data-reveal><span class="num">ТОЧКА C</span> · LEONARDO · КПП</div>
+    <h2 class="title m" data-reveal>Курьер, который <em>не доехал</em>.</h2>
+    <div class="body-text" data-reveal>
+      <p>04:20. КПП на выезде из штата. Курьер Daniel Mercer в машине с портфелем. Детектив Leonardo Bragas поднимает шлагбаум — и задерживает его.</p>
+      <p>В портфеле — 47 оригиналов. Двойное дно. Поддельные печати.</p>
+      <p>Mercer молчал 12 минут. Потом назвал имя. <em>Marcus Bell.</em></p>
+      <p>Через 31 минуту Leonardo будет в аэропорту. У гейта B-14. С наручниками в кармане.</p>
+    </div>
+  </div>
+  <div class="split-photo">
+    <img src="img/5.jpg" alt="Ночной КПП — машина курьера Mercer, портфель с двойным дном" loading="lazy">
+  </div>
+</section>
+
+<!-- ACT V -->
+<section class="scene">
+  <div class="scene-content">
+    <div class="chapter" data-reveal><span class="num">АКТ V</span> · НАХОДКА · 10.12.2026 · 03:17</div>
+    <h2 class="title xl" data-reveal>Причал D.<br><em>Контейнер 4471.</em></h2>
+    <p class="subtitle" data-reveal>Det. Meffican и Puro Sao вскрыли контейнер в 03:17. Внутри — то, чего они боялись. Но надеялись не найти.</p>
+  </div>
+</section>
+
+<section class="photo-scene">
+  <div class="bg">
+    <img src="img/6.jpg" alt="Причал D — контейнер №4471, Puro Sao и Meffican" loading="lazy">
+  </div>
+  <div class="caption">
+    <div class="left">
+      <div class="location">ПРИЧАЛ D · КОНТЕЙНЕР №4471 · 03:17</div>
+      <h3>Слишком <em>поздно</em>.</h3>
+      <p>Victor Sloane, 1987 г.р. Задушен. Смерть между 23:00 и 01:00. Рядом с телом — записка. Почерк — Marcus Bell. «Он слишком много знал».</p>
+    </div>
+    <div class="meta">
+      <b>VICTOR SLOANE</b>
+      1987 — 2026<br>
+      DECEASED · 10.12.2026
+    </div>
+  </div>
+</section>
+
+<!-- ACT VI -->
+<section class="scene">
+  <div class="scene-content">
+    <div class="chapter" data-reveal><span class="num">АКТ VI</span> · ДОПРОС · 10.12.2026 · 22:40</div>
+    <h2 class="title l" data-reveal>Комната <em>№3</em>.</h2>
+    <p class="subtitle" data-reveal>Следователь Puro Sao. Подозреваемый Thomas Reed. Одна лампа. Один стол. И одна фраза, которая сломает всё.</p>
+  </div>
+</section>
+
+<section class="int-photo-bg">
+  <div class="bg">
+    <img src="img/7.jpg" alt="Комната допроса №3 — лампа, Puro Sao и Thomas Reed" loading="lazy">
+  </div>
+</section>
+
+<section class="interrogation-scene">
+  <div class="scanlines"></div>
+  <div class="int-container">
+    <div class="int-header">
+      <div class="rec"><span class="dot"></span>REC · 22:40:17</div>
+      <div class="meta">
+        <b>ДОПРОС · REED T.</b>
+        CASE 108 · КОМНАТА №3 · SFPD
+      </div>
+    </div>
+
+    <div class="dialog">
+      <div class="line puro-line" data-reveal>
+        <div class="speaker puro">PURO SAO</div>
+        <div class="speech">Thomas. Смотри на стол.</div>
+      </div>
+
+      <div class="line suspect-line" data-reveal>
+        <div class="speaker suspect">THOMAS REED</div>
+        <div class="speech"><span class="pause">(поднимает глаза · молчит)</span>Я... я ничего не...</div>
+      </div>
+
+      <div class="line puro-line" data-reveal>
+        <div class="speaker puro">PURO SAO</div>
+        <div class="speech">
+          <span class="evidence">ФОТО · КАМЕРЫ · 22:08</span>
+          <span class="evidence">ЛОГ · Reed T. · 22:09</span>
+          <span class="evidence">СКУД · ручной режим</span>
+          Твоя авторизация. Твоё имя. 240 секунд без камер.
+        </div>
+      </div>
+
+      <div class="line suspect-line" data-reveal>
+        <div class="speaker suspect">THOMAS REED</div>
+        <div class="speech"><span class="pause">(глотает)</span>Я чинил систему. Как обычно. Она глючила.</div>
+      </div>
+
+      <div class="line puro-line" data-reveal>
+        <div class="speaker puro">PURO SAO</div>
+        <div class="speech">«Глючила». На <em>ровно 240 секунд</em>. И только в северном крыле. Там, где был Victor.</div>
+      </div>
+
+      <div class="line suspect-line" data-reveal>
+        <div class="speaker suspect">THOMAS REED</div>
+        <div class="speech"><span class="pause">(отводит взгляд)</span>Совпадение. Я техник. Мне платят чинить.</div>
+      </div>
+
+      <div class="line puro-line" data-reveal data-flash>
+        <div class="speaker puro">PURO SAO</div>
+        <div class="speech">Thomas. <em>Victor Sloane мёртв.</em></div>
+      </div>
+
+      <div class="line suspect-line" data-reveal>
+        <div class="speaker suspect">THOMAS REED</div>
+        <div class="speech"><span class="pause">(долгое молчание · 11 секунд)</span>...что?</div>
+      </div>
+
+      <div class="line puro-line" data-reveal>
+        <div class="speaker puro">PURO SAO</div>
+        <div class="speech">
+          Задушен. В контейнере на причале D. Между 23:00 и 01:00.
+          <span class="evidence">ТЕЛО · V. SLOANE</span>
+          <span class="evidence">ЗАПИСКА · почерк Bell</span>
+          У меня есть Hayes. Mercer — на КПП, с портфелем. Папка №0000 — у меня.
+        </div>
+      </div>
+
+      <div class="line suspect-line" data-reveal>
+        <div class="speaker suspect">THOMAS REED</div>
+        <div class="speech"><span class="pause">(руки дрожат)</span>Он... он мёртв? Нам сказали — <em>просто уберут</em>. Что никто не пострадает. Клянусь.</div>
+      </div>
+
+      <div class="line puro-line" data-reveal>
+        <div class="speaker puro">PURO SAO</div>
+        <div class="speech">
+          «Нам» — это кто.
+          <span class="evidence">ПОКАЗАНИЯ · Hayes R.</span>
+          <span class="evidence">ПОКАЗАНИЯ · Mercer D.</span>
+          Hayes говорит. Mercer говорит. Оба назвали твоё имя. Ты последний, кто молчит.
+        </div>
+      </div>
+
+      <div class="line suspect-line" data-reveal data-typewriter-line>
+        <div class="speaker suspect">THOMAS REED</div>
+        <div class="speech" data-typewriter><span class="pause">(молчит · 31 секунда · плачет)</span>...Hayes открыл дверь. Mercer выносил портфели. Заказчик — <span class="key">Marcus Bell</span>. Бывший финансист. Папку он велел спрятать. Сказал: «её никогда не существовало».<span class="cursor"></span></div>
+      </div>
+
+      <div class="line puro-line" data-reveal>
+        <div class="speaker puro">PURO SAO</div>
+        <div class="speech">«Ищи того, кто сделал так, чтобы их никогда не существовало». Victor был прав. <em>Запись продолжается.</em></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACT VII -->
+<section class="scene">
+  <div class="scene-content">
+    <div class="chapter" data-reveal><span class="num">АКТ VII</span> · АРЕСТ · 11.12.2026 · 03:48</div>
+    <h2 class="title l" data-reveal>Заказчик<br>у <em>гейта</em>.</h2>
+    <p class="subtitle" data-reveal>Через 31 минуту после находки тела детектив Leonardo Bragas задерживает Marcus Bell в аэропорту. Билет в одну сторону. Чемодан с наличными. Конец игры.</p>
+  </div>
+</section>
+
+<section class="photo-scene">
+  <div class="bg">
+    <img src="img/9.jpg" alt="Аэропорт San Fierro — Leonardo Bragas задерживает Marcus Bell" loading="lazy">
+  </div>
+  <div class="caption">
+    <div class="left">
+      <div class="location">АЭРОПОРТ SAN FIERRO · ТЕРМИНАЛ B · 03:48</div>
+      <h3>Конец <em>игры</em>.</h3>
+      <p>Marcus Bell, 52 года. Бывший финансист. Заказчик убийства Victor Sloane. Пытался вылететь в страну без экстрадиции. Билет в одну сторону. Чемодан с $340,000 наличными. Задержан детективом Leonardo Bragas у гейта B-14.</p>
+    </div>
+    <div class="meta">
+      <b>MARCUS BELL</b>
+      ЗАДЕРЖАН · 11.12.2026<br>
+      03:48 · ГЕЙТ B-14
+    </div>
+  </div>
+</section>
+
+<!-- PROTOCOL — OFFICIAL DOCUMENT -->
+<section class="doc-scene">
+  <div class="doc-wrap">
+    <div class="doc-kicker" data-reveal>
+      <span class="num">АКТ VIII</span>
+      <span>ПРОТОКОЛ ЗАДЕРЖАНИЯ ПОДОЗРЕВАЕМОГО</span>
+      <span class="dim">11.12.2026 · 03:48 · CASE №108</span>
+    </div>
+
+    <div class="paper" data-reveal>
+      <div class="punch punch-1"></div>
+      <div class="punch punch-2"></div>
+      <div class="watermark">КОПИЯ</div>
+
+      <div class="in-stamp">
+        <span>УГОЛОВНОЕ ДЕЛО № 108/26</span>
+        <span>ПРОТОКОЛ № 108-З</span>
+        <span>11.12.2026 · 04:50</span>
+      </div>
+
+      <div class="doc-title">ПРОТОКОЛ</div>
+      <div class="doc-subtitle">задержания подозреваемого</div>
+
+      <div class="doc-text">
+        <table class="doc-meta">
+          <tr>
+            <td>г. San Fierro, аэропорт San Fierro Int., терминал B, гейт B-14</td>
+            <td class="t-right">«11» декабря 2026 г.</td>
+          </tr>
+          <tr>
+            <td>Задержание — 03:48 · протокол окончен — 04:50</td>
+            <td class="t-right">Дело № 108/26</td>
+          </tr>
+        </table>
+
+        <p class="noindent">Детектив Detective Bureau SFPD Leonardo Bragas (badge 4399) в присутствии понятых Delgado M. и Kowalski P. составил настоящий протокол о нижеследующем.</p>
+
+        <div class="doc-h">I. ОСНОВАНИЯ И ОБСТОЯТЕЛЬСТВА ЗАДЕРЖАНИЯ</div>
+        <p>Bell M. подозревается в организации убийства архивариуса V. Sloane и в подделке архивных документов. Основания: признательные показания Reed T. от 10.12.2026; показания Hayes R. и Mercer D.; записка у тела V. Sloane, выполненная почерком Bell M.; папка №0000 с финансовыми документами; попытка скрыться.</p>
+        <p class="noindent">11.12.2026 в 03:48 Bell M. задержан у гейта B-14 при попытке вылететь рейсом SF-771 в страну без договора об экстрадиции. При себе — билет в одну сторону и чемодан с наличными 340 000 долларов США. Сопротивления не оказал.</p>
+
+        <div class="doc-h">II. СВЕДЕНИЯ О ЗАДЕРЖАННОМ</div>
+        <table class="doc-grid">
+          <tr><td>Ф.И.О.</td><td>Bell Marcus (Белл Маркус)</td></tr>
+          <tr><td>Дата рождения</td><td>17.02.1974 (52 года), г. San Fierro</td></tr>
+          <tr><td>Гражданство</td><td>San Andreas</td></tr>
+          <tr><td>Место жительства</td><td>г. San Fierro, Mulholland, 22</td></tr>
+          <tr><td>Документ</td><td>паспорт SF № 1187-034455</td></tr>
+        </table>
+
+        <div class="doc-h">III. РАЗЪЯСНЕНИЕ ПРАВ · ИЗЪЯТОЕ</div>
+        <p class="noindent">Задержанному разъяснены права: знать, в чём он подозревается; давать показания либо отказаться; пользоваться помощью защитника; заявлять ходатайства и жалобы. От показаний и телефонного разговора отказался. Защитник — по назначению, адвокат Reyes L.</p>
+        <table class="doc-grid">
+          <thead>
+            <tr><th>№</th><th>Изъято при задержании</th><th>Кол-во</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Авиабилет SF-771 (в одну сторону)</td><td>1 шт.</td></tr>
+            <tr><td>2</td><td>Чемодан с наличными</td><td>340 000 USD</td></tr>
+            <tr><td>3</td><td>Паспорт SF № 1187-034455</td><td>1 шт.</td></tr>
+            <tr><td>4</td><td>Мобильный телефон</td><td>1 шт.</td></tr>
+          </tbody>
+        </table>
+        <p class="noindent">Изъятое упаковано, опечатано печатью №7 Detective Bureau и приобщено к делу №108/26. Замечаний и заявлений не поступило; протокол прочитан вслух, записано верно.</p>
+      </div>
+
+      <div class="doc-sign-block">
+        <div><span class="sig-role">Задержанный:</span> _______________ / M. Bell /</div>
+        <div><span class="sig-role">Защитник:</span> _______________ / L. Reyes /</div>
+        <div><span class="sig-role">Протокол составил:</span> _______________ / L. Bragas /</div>
+        <div><span class="sig-role">Утверждаю:</span> _______________ / P. Sao /</div>
+      </div>
+
+      <div class="doc-attachment">
+        <div class="att-label">ПРИЛОЖЕНИЕ · ФОТОФИКСАЦИЯ ЗАДЕРЖАННОГО</div>
+        <div class="att-frame"><img src="img/8.jpg" alt="Фотография задержанного Marcus Bell"></div>
+        <div class="att-caption">BELL MARCUS · 11.12.2026 · SFPD DETECTIVE BUREAU</div>
+      </div>
+
+      <div class="stamp stamp-2">
+        <span>SAN FIERRO POLICE DEPT.</span>
+        <span class="stamp-mid">SFPD</span>
+        <span>DETECTIVE BUREAU</span>
+        <span class="stamp-bottom">11 ДЕК 2026</span>
+      </div>
+
+      <div class="paper-footer">CASE №108 · ПРОТОКОЛ ЗАДЕРЖАНИЯ · ЛИСТ 1 ИЗ 1</div>
+    </div>
+  </div>
+</section>
+
+<!-- EPILOGUE -->
+<section class="final-scene">
+  <div class="final-content">
+    <div class="sign">Puro Sao</div>
+    <div class="name">ВЕДУЩИЙ СЛЕДОВАТЕЛЬ</div>
+    <div class="badge">BADGE 4471 · SFPD DETECTIVE BUREAU · 11.12.2026 · 05:17</div>
+    <p class="quote">«Мы услышали. Трое — на трёх точках, одновременно. Слишком поздно для него. Но <em>не слишком поздно для правды</em>».</p>
+    <div class="memorial">IN MEMORY OF VICTOR SLOANE · 1987 — 2026</div>
+  </div>
+</section>
+
+<footer>
+  <div class="case">CASE · 108 · CLOSED</div>
+  SAN FIERRO POLICE DEPARTMENT · DETECTIVE BUREAU · ALL MATERIALS CLASSIFIED<br>
+  <span style="opacity:0.6;">OPERATIVE TEAM: SAO · MEFFICAN · BRAGAS</span>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('[data-reveal]');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('in');
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -80px 0px' });
+  reveals.forEach(el => observer.observe(el));
+
+  // SMS
+  const messages = [
+    { type: 'date', text: '04.12.2026' },
+    { type: 'in', time: '21:14', text: 'Evelyn, у меня проблемы. Можем поговорить?' },
+    { type: 'out', time: '21:22', text: 'Конечно. Что случилось?' },
+    { type: 'in', time: '21:28', text: 'Не по телефону. Завтра.' },
+    { type: 'date', text: '05.12.2026' },
+    { type: 'in', time: '02:37', text: 'Не сплю. Документы с одинаковыми номерами. Часть уничтожена, но её используют.' },
+    { type: 'out', time: '02:41', text: 'Victor, это серьёзно. Ты уверен?' },
+    { type: 'in', time: '02:44', text: 'Уверен. Я увидел свою подпись на документе, который никогда не подписывал.', key: true },
+    { type: 'in', time: '02:45', text: 'Кто-то подделывает архив задним числом.', key: true },
+    { type: 'date', text: '06.12.2026' },
+    { type: 'in', time: '18:42', text: 'Есть папка. Официально её не существует. Номер 0000.', key: true },
+    { type: 'out', time: '18:45', text: 'Что в ней?' },
+    { type: 'in', time: '18:47', text: 'Всё. Пять лет подделок.' },
+    { type: 'in', time: '18:48', text: 'Если меня не станет — не ищи того, кто забрал документы. Ищи того, кто стёр их из реальности.', key: true },
+    { type: 'out', time: '18:52', text: 'Перестань. Ты пугаешь меня.' },
+    { type: 'in', time: '18:55', text: 'Не доверяй датам на документах с моей подписью.' },
+    { type: 'in', time: '22:05', text: 'Я в здании. Камеры моргают.' },
+    { type: 'out', time: '22:07', text: 'Victor?' },
+    { type: 'out', time: '22:15', text: 'Victor, ответь.' },
+    { type: 'failed', time: '22:30', text: 'Позвони мне, пожалуйста.' },
+    { type: 'date', text: '07.12.2026' },
+    { type: 'failed', time: '08:12', text: 'Victor, где ты?' },
+    { type: 'failed', time: '12:40', text: 'Мне сказали, что на твоём столе беспорядок.' },
+    { type: 'failed', time: '19:00', text: 'Сообщения не доставляются.' },
+  ];
+
+  const phoneMessages = document.getElementById('phoneMessages');
+  const phoneObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const msgs = phoneMessages.querySelectorAll('.msg');
+        msgs.forEach((m, i) => {
+          setTimeout(() => m.classList.add('visible'), i * 120);
+        });
+        phoneObserver.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+  phoneObserver.observe(phoneMessages);
+
+  messages.forEach((m) => {
+    const el = document.createElement('div');
+    if (m.type === 'date') {
+      el.className = 'msg date-sep';
+      el.textContent = m.text;
+    } else {
+      el.className = 'msg ' + m.type + (m.key ? ' key' : '');
+      el.innerHTML = m.text + '<span class="time">' + m.time + '</span>';
+    }
+    phoneMessages.appendChild(el);
+  });
+
+  // Timeline
+  const points = document.querySelectorAll('.timeline-point');
+  const detail = document.getElementById('timelineDetail');
+  const bigNum = document.getElementById('bigNum');
+
+  points.forEach((p, idx) => {
+    p.addEventListener('click', () => {
+      points.forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+
+      const time = p.dataset.time;
+      const title = p.dataset.title;
+      const text = p.dataset.text;
+      const agent = p.dataset.agent;
+
+      detail.style.opacity = '0';
+      detail.style.transform = 'translateY(10px)';
+
+      setTimeout(() => {
+        detail.innerHTML = `
+          <div class="td-time">${time} · 06.12.2026</div>
+          <div class="td-title">${title}</div>
+          <div class="td-text">${text}</div>
+          <div class="td-agent">${agent}</div>
+        `;
+        detail.style.opacity = '1';
+        detail.style.transform = 'translateY(0)';
+      }, 250);
+
+      const secondsMap = [0, 60, 120, 180, 240];
+      animateNumber(parseInt(bigNum.textContent), secondsMap[idx]);
+    });
+  });
+
+  function animateNumber(from, to) {
+    const duration = 600;
+    const start = performance.now();
+    function step(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(from + (to - from) * eased);
+      bigNum.textContent = current;
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  // Typewriter
+  const typewriterLines = document.querySelectorAll('[data-typewriter-line]');
+  const twObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !entry.target.dataset.typed) {
+        entry.target.dataset.typed = '1';
+        const speech = entry.target.querySelector('[data-typewriter]');
+        if (speech) typewriterEffect(speech);
+      }
+    });
+  }, { threshold: 0.5 });
+  typewriterLines.forEach(el => twObserver.observe(el));
+
+  function typewriterEffect(el) {
+    const cursor = el.querySelector('.cursor');
+    const textNodes = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while (node = walker.nextNode()) {
+      if (node.textContent.trim()) textNodes.push(node);
+    }
+    textNodes.forEach(n => {
+      n._fullText = n.textContent;
+      n.textContent = '';
+    });
+    let currentNodeIndex = 0;
+    let currentCharIndex = 0;
+    function typeNext() {
+      if (currentNodeIndex >= textNodes.length) {
+        if (cursor) cursor.style.animation = 'blink 0.8s infinite';
+        return;
+      }
+      const node = textNodes[currentNodeIndex];
+      const fullText = node._fullText;
+      if (currentCharIndex < fullText.length) {
+        node.textContent = fullText.substring(0, currentCharIndex + 1);
+        currentCharIndex++;
+        const char = fullText[currentCharIndex - 1];
+        let delay = 30;
+        if (char === '.' || char === '!' || char === '?') delay = 350;
+        else if (char === ',') delay = 180;
+        else if (char === ' ') delay = 35;
+        else if (char === '—') delay = 250;
+        else if (char === ':') delay = 200;
+        setTimeout(typeNext, delay);
+      } else {
+        currentNodeIndex++;
+        currentCharIndex = 0;
+        setTimeout(typeNext, 100);
+      }
+    }
+    setTimeout(typeNext, 600);
+  }
+
+  // Red flash
+  document.querySelectorAll('[data-flash]').forEach(line => {
+    const flashObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            document.getElementById('redFlash').classList.add('active');
+            setTimeout(() => document.getElementById('redFlash').classList.remove('active'), 1200);
+          }, 800);
+          flashObserver.disconnect();
+        }
+      });
+    }, { threshold: 0.5 });
+    flashObserver.observe(line);
+  });
+
+  // Parallax
+  const photoScenes = document.querySelectorAll('.photo-scene .bg, .split-photo, .int-photo-bg .bg');
+  window.addEventListener('scroll', () => {
+    photoScenes.forEach(bg => {
+      const rect = bg.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        const offset = (rect.top / window.innerHeight) * 40;
+        bg.style.transform = `translateY(${offset}px) scale(1.05)`;
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
